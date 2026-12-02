@@ -30,3 +30,10 @@ Al inicio de `script.js`: `CFG` (nombre, WhatsApp) y `CIUDADES` (nombre, país, 
 
 ## Accesibilidad
 Foco visible, los controles del planificador son botones con etiquetas, y respeta "reducir movimiento" (el globo no gira solo ni pulsa).
+
+## Novedades (v2)
+- Línea de la ruta pegada al globo (ya no se desplaza al girar), con distancia, destellos y numeración.
+- Globo con día y noche según la hora real, estrellas y cinta de hora mundial.
+- Cada destino con hora local, clima típico, distancia desde Medellín, mejor época e imperdibles (datos aproximados de ejemplo: están en `EXTRA` en `script.js`).
+- Planificador: mejor mes, días sugeridos, ordenar por cercanía y copiar enlace.
+- Fuentes (Sora, Newsreader, JetBrains Mono) y librerías (GSAP, Lenis) incluidas en `fonts/` y `vendor/`; no necesita internet.

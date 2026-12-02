@@ -14,6 +14,22 @@ const CIUDADES = [
 ];
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 const ESTILOS = ["Cultura", "Naturaleza", "Gastronomía", "Descanso"];
+// datos extra por ciudad: zona horaria, clima típico (°C, aprox.), días sugeridos, mejores meses (0=Ene) e imperdibles
+const EXTRA = {
+  cartagena:{tz:"America/Bogota",c:28,d:4,m:[11,0,1,2,3],i:["Ciudad amurallada","Islas del Rosario","Getsemaní al atardecer"]},
+  medellin:{tz:"America/Bogota",c:22,d:4,m:[11,0,1,5,6,7],i:["Comuna 13","Parque Arví en Metrocable","Guatapé y la Piedra"]},
+  cusco:{tz:"America/Lima",c:14,d:5,m:[4,5,6,7,8],i:["Machu Picchu","Valle Sagrado","Moray y las salineras"]},
+  mexico:{tz:"America/Mexico_City",c:18,d:5,m:[10,11,0,1,2,3],i:["Centro histórico","Teotihuacán","Coyoacán"]},
+  lisboa:{tz:"Europe/Lisbon",c:17,d:4,m:[3,4,5,8,9],i:["Alfama en tranvía","Belém y sus pasteles","Sintra"]},
+  marrakech:{tz:"Africa/Casablanca",c:24,d:4,m:[2,3,9,10],i:["Medina y zocos","Jardín Majorelle","Desierto de Agafay"]},
+  estambul:{tz:"Europe/Istanbul",c:16,d:5,m:[3,4,8,9],i:["Santa Sofía","Gran Bazar","Paseo por el Bósforo"]},
+  ciudadcabo:{tz:"Africa/Johannesburg",c:20,d:5,m:[10,11,0,1,2],i:["Table Mountain","Cabo de Buena Esperanza","Ruta del vino"]},
+  tokio:{tz:"Asia/Tokyo",c:16,d:6,m:[2,3,9,10],i:["Asakusa","Shibuya al anochecer","Monte Fuji"]},
+  sidney:{tz:"Australia/Sydney",c:22,d:5,m:[8,9,10,2,3],i:["Casa de la Ópera","Caminata Bondi–Coogee","Blue Mountains"]}
+};
+CIUDADES.forEach(c => Object.assign(c, EXTRA[c.id]));
+const horaEn = tz => new Intl.DateTimeFormat("es-CO", { timeZone: tz, hour:"2-digit", minute:"2-digit", hour12:false }).format(new Date());
+const horaN = tz => +new Intl.DateTimeFormat("en-US", { timeZone: tz, hour:"numeric", hour12:false }).format(new Date()) % 24;
 const ciu = id => CIUDADES.find(c => c.id === id);
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -46,8 +62,8 @@ const PUNTOS = (() => { const out = [], N = 7200, ga = Math.PI * (3 - Math.sqrt(
 // ===== Globo 3D en canvas =====
 function Globo(canvas, o = {}){
   const ctx = canvas.getContext("2d"); let W = 0, H = 0, R = 0, dpr = 1;
-  const S = { yaw: rad(-72), tilt: rad(16), vy: 0, ty: null, tt: null, drag: false, auto: !reduce && o.auto !== false, ciudades: o.ciudades || CIUDADES, sel: null, ruta: [], pulso: 0, ult: performance.now(), hover: null };
-  const tamano = () => { dpr = Math.min(2, devicePixelRatio || 1); const r = canvas.getBoundingClientRect(); W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; R = Math.min(W, H) * .44; pinta(); };
+  const S = { yaw: rad(-72), tilt: rad(16), vy: 0, ty: null, tt: null, drag: false, auto: !reduce && o.auto !== false, ciudades: o.ciudades || CIUDADES, sel: null, ruta: [], sc: 1, tsc: 1, pulso: 0, ult: performance.now(), hover: null };
+  let Rb = 0; const tamano = () => { dpr = Math.min(2, devicePixelRatio || 1); const r = canvas.getBoundingClientRect(); W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; Rb = Math.min(W, H) * .44; R = Rb * S.sc; pinta(); };
   const xyz = (lat, lon, k = 1) => [k * Math.cos(lat) * Math.sin(lon), k * Math.sin(lat), k * Math.cos(lat) * Math.cos(lon)];
   function proy(lat, lon, k = 1){
     let [x, y, z] = xyz(lat, lon - S.yaw, k), c = Math.cos(S.tilt), s = Math.sin(S.tilt), y2 = y * c - z * s, z2 = y * s + z * c;
@@ -55,9 +71,9 @@ function Globo(canvas, o = {}){
   }
   const ptoVec = (lat, lon) => xyz(lat, lon);
   const slerp = (a, b, t) => { const d = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1), w = Math.acos(d), s = Math.sin(w) || 1, p = Math.sin((1 - t) * w) / s, q = Math.sin(t * w) / s; return [p * a[0] + q * b[0], p * a[1] + q * b[1], p * a[2] + q * b[2]]; };
-  function arco(a, b, t){ const va = ptoVec(rad(a.lat), rad(a.lon)), vb = ptoVec(rad(b.lat), rad(b.lon)), w = Math.acos(clamp(va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2], -1, 1)), v = slerp(va, vb, t), k = 1 + .32 * Math.sin(Math.PI * t) * Math.min(1, w / 1.6 + .2); return [v[0] * k, v[1] * k, v[2] * k]; }
+  function arco(a, b, t, lift = .004){ const va = ptoVec(rad(a.lat), rad(a.lon)), vb = ptoVec(rad(b.lat), rad(b.lon)), w = Math.acos(clamp(va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2], -1, 1)), v = slerp(va, vb, t), k = 1 + lift * Math.sin(Math.PI * t); return [v[0] * k, v[1] * k, v[2] * k]; }
   function aPantalla(v){ // vector -> pantalla con yaw/tilt
-    const lat = Math.asin(clamp(v[1] / Math.hypot(...v), -1, 1)), lon = Math.atan2(v[0], v[2]) + S.yaw, k = Math.hypot(...v); return proy(lat, lon, k);
+    const lat = Math.asin(clamp(v[1] / Math.hypot(...v), -1, 1)), lon = Math.atan2(v[0], v[2]), k = Math.hypot(...v); return proy(lat, lon, k);
   }
   function pinta(){
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (!R) return;
@@ -70,29 +86,44 @@ function Globo(canvas, o = {}){
     ctx.lineWidth = .6; ctx.strokeStyle = "rgba(233,241,243,.07)";
     for (let la = -60; la <= 60; la += 30) { ctx.beginPath(); let on = false; for (let lo = -180; lo <= 180; lo += 4) { const p = proy(rad(la), rad(lo)); if (p[2] > 0) { on ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); on = true; } else on = false; } ctx.stroke(); }
     for (let lo = -180; lo < 180; lo += 30) { ctx.beginPath(); let on = false; for (let la = -88; la <= 88; la += 4) { const p = proy(rad(la), rad(lo)); if (p[2] > 0) { on ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); on = true; } else on = false; } ctx.stroke(); }
+    // sol: dirección según la hora UTC real
+    const nowU = new Date(), dia = (nowU - Date.UTC(nowU.getUTCFullYear(), 0, 0)) / 864e5, dec = rad(23.44) * Math.sin(2 * Math.PI * (dia - 81) / 365), slon = -rad(((nowU.getUTCHours() + nowU.getUTCMinutes() / 60) - 12) * 15), SUN = xyz(dec, slon);
     // tierra (puntos)
-    for (const [la, lo] of PUNTOS) { const p = proy(la, lo); if (p[2] <= 0) continue; const a = .25 + .7 * p[2]; ctx.fillStyle = `rgba(120,${(200 + 40 * p[2]) | 0},${(190 + 20 * p[2]) | 0},${a.toFixed(2)})`; ctx.fillRect(p[0] - .8, p[1] - .8, 1.7, 1.7); }
+    for (const [la, lo] of PUNTOS) { const p = proy(la, lo); if (p[2] <= 0) continue; const v = xyz(la, lo), Lz = v[0] * SUN[0] + v[1] * SUN[1] + v[2] * SUN[2], f = Lz > 0 ? 1 : Math.max(.32, 1 + Lz * 1.6), a = (.25 + .7 * p[2]) * f; ctx.fillStyle = `rgba(120,${(200 + 40 * p[2]) | 0},${(190 + 20 * p[2]) | 0},${a.toFixed(2)})`; ctx.fillRect(p[0] - .8, p[1] - .8, 1.7, 1.7); }
     // arcos
     const trazos = []; if (o.todos !== false) { const C = S.ciudades; for (let i = 0; i < C.length; i++) trazos.push([C[i], C[(i + 1) % C.length], .22, false]); trazos.push([ciu("cartagena"), ciu("lisboa"), .3, false], [ciu("medellin"), ciu("mexico"), .3, false]); }
     for (let i = 0; i + 1 < S.ruta.length; i++) trazos.push([S.ruta[i], S.ruta[i + 1], 1, true]);
     for (const [a, b, al, fuerte] of trazos) {
-      ctx.lineWidth = fuerte ? 2 : 1; let prev = null;
-      for (let k = 0; k <= 48; k++) { const p = aPantalla(arco(a, b, k / 48)); if (prev && prev[2] > 0 && p[2] > 0) { ctx.strokeStyle = fuerte ? `rgba(255,180,84,${.9 * Math.min(1, p[2] * 3 + .3)})` : `rgba(56,230,201,${al * Math.min(1, p[2] * 2)})`; ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); } prev = p; }
-      if (!reduce || fuerte) { const t = (S.pulso * (fuerte ? .5 : .25) + (a.lat + b.lon) % 1 * 3) % 1, p = aPantalla(arco(a, b, Math.abs(t))); if (p[2] > 0) { const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], fuerte ? 12 : 8); gr.addColorStop(0, fuerte ? "rgba(255,200,120,.95)" : "rgba(120,255,230,.9)"); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p[0], p[1], fuerte ? 12 : 8, 0, 7); ctx.fill(); } }
+      const lift = fuerte ? .004 : .05, N = 64, pts = []; for (let k = 0; k <= N; k++) pts.push(aPantalla(arco(a, b, k / N, lift)));
+      const tramo = (w, col, solo) => { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = "round"; for (let k = 1; k <= N; k++) { const p = pts[k - 1], q = pts[k]; if ((p[2] > 0 && q[2] > 0) === solo) { ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } } };
+      if (fuerte) {
+        tramo(7, "rgba(255,180,84,.13)", true);                                   // resplandor
+        ctx.setLineDash([2, 7]); tramo(1.2, "rgba(255,180,84,.28)", false); ctx.setLineDash([]); // parte oculta, punteada
+        for (let k = 1; k <= N; k++) { const p = pts[k - 1], q = pts[k]; if (p[2] > 0 && q[2] > 0) { const e = Math.min(1, (p[2] + q[2]) * 1.4 + .25); const u = k / N; ctx.lineWidth = 2.2; ctx.strokeStyle = `rgba(255,${(150 + 70 * u) | 0},${(70 + 60 * u) | 0},${(.95 * e).toFixed(2)})`; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } }
+        // guiones que corren por la línea
+        ctx.setLineDash([1, 14]); ctx.lineDashOffset = -S.pulso * 22; tramo(3.2, "rgba(255,244,214,.9)", true); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+        // distancia en el punto medio
+        const m = pts[N >> 1]; if (m[2] > .3 && Math.hypot(pts[0][0] - pts[N][0], pts[0][1] - pts[N][1]) > 110) { const txt = Math.round(km(a, b)).toLocaleString("es-CO") + " km"; ctx.font = "400 11px 'JetBrains Mono', monospace"; const tw = ctx.measureText(txt).width + 14; ctx.fillStyle = "rgba(4,7,11,.82)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(m[0] - tw / 2, m[1] - 25, tw, 20, 10) : ctx.rect(m[0] - tw / 2, m[1] - 25, tw, 20); ctx.fill(); ctx.strokeStyle = "rgba(255,180,84,.55)"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = "#ffd9a3"; ctx.textAlign = "center"; ctx.fillText(txt, m[0], m[1] - 11); ctx.textAlign = "start"; }
+      } else {
+        for (let k = 1; k <= N; k++) { const p = pts[k - 1], q = pts[k]; if (p[2] > 0 && q[2] > 0) { ctx.lineWidth = 1; ctx.strokeStyle = `rgba(56,230,201,${(al * Math.min(1, p[2] * 2)).toFixed(2)})`; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } }
+      }
+      if (!reduce || fuerte) { const t = (S.pulso * (fuerte ? .35 : .25) + (a.lat + b.lon) % 1 * 3) % 1, p = aPantalla(arco(a, b, Math.abs(t), lift)); if (p[2] > 0) { const gr = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], fuerte ? 14 : 8); gr.addColorStop(0, fuerte ? "rgba(255,225,160,1)" : "rgba(120,255,230,.9)"); gr.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p[0], p[1], fuerte ? 14 : 8, 0, 7); ctx.fill(); } }
     }
     // ciudades
     S.vis = [];
     for (const c of S.ciudades) { const p = proy(rad(c.lat), rad(c.lon)); if (p[2] <= .02) continue; const act = (S.sel === c.id) || (S.hover === c.id) || S.ruta.includes(c), rr = act ? 5.5 : 3.4, pul = (Math.sin(S.pulso * 3 + c.lat) + 1) / 2;
       ctx.strokeStyle = `rgba(255,180,84,${(act ? .9 : .5) * (1 - pul * .6)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p[0], p[1], rr + 3 + pul * 8, 0, 7); ctx.stroke();
-      ctx.fillStyle = act ? "#ffb454" : "#ffd9a3"; ctx.beginPath(); ctx.arc(p[0], p[1], rr, 0, 7); ctx.fill();
+      const ri = S.ruta.indexOf(c); ctx.fillStyle = act ? "#ffb454" : "#ffd9a3"; ctx.beginPath(); ctx.arc(p[0], p[1], ri >= 0 ? 9 : rr, 0, 7); ctx.fill();
+      if (ri >= 0) { ctx.fillStyle = "#04070b"; ctx.font = "600 10px Sora, sans-serif"; ctx.textAlign = "center"; ctx.fillText(ri + 1, p[0], p[1] + 3.5); ctx.textAlign = "start"; }
       if (act || R > 150) { ctx.font = `${act ? 600 : 400} ${act ? 13 : 11}px Sora, sans-serif`; ctx.fillStyle = act ? "#fff" : "rgba(233,241,243,.7)"; ctx.fillText(c.n, p[0] + 11, p[1] + 4); }
       S.vis.push({ id:c.id, x:p[0], y:p[1] }); }
   }
   function bucle(ms){
     const dt = Math.min(.05, (ms - S.ult) / 1000); S.ult = ms; S.pulso += dt;
-    if (S.ty !== null) { let d = S.ty - S.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); S.yaw += d * Math.min(1, dt * 4.2); S.tilt += (S.tt - S.tilt) * Math.min(1, dt * 4.2); if (Math.abs(d) < .002) S.ty = null; }
-    else if (!S.drag) { S.yaw += S.vy * dt; S.vy *= Math.pow(.04, dt); if (S.auto && Math.abs(S.vy) < .05) S.yaw += dt * .16; }
-    if (!reduce || S.ty !== null || S.drag || Math.abs(S.vy) > .01) pinta(); else if (S.dirty) { pinta(); S.dirty = false; }
+    if (S.ty !== null) { let d = S.ty - S.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); S.yaw += d * Math.min(1, dt * 4.2); S.tilt += (S.tt - S.tilt) * Math.min(1, dt * 4.2); if (Math.abs(d) < .002 && Math.abs(S.tt - S.tilt) < .002) S.ty = null; }
+    else if (!S.drag) { S.yaw += S.vy * dt; S.vy *= Math.pow(.04, dt); if (S.auto && !S.ruta.length && Math.abs(S.vy) < .05) S.yaw += dt * .16; }
+    if (Math.abs(S.tsc - S.sc) > .0008) { S.sc += (S.tsc - S.sc) * Math.min(1, dt * 4.2); R = Rb * S.sc; S.dirty = true; }
+    if (!reduce || S.ty !== null || S.drag || Math.abs(S.vy) > .01 || S.ruta.length) pinta(); else if (S.dirty) { pinta(); S.dirty = false; }
     requestAnimationFrame(bucle);
   }
   // arrastrar
@@ -109,9 +140,16 @@ function Globo(canvas, o = {}){
   new ResizeObserver(tamano).observe(canvas); tamano(); requestAnimationFrame(bucle);
   return {
     S,
-    ir(c, suave = true){ S.sel = c.id; S.ty = rad(c.lon); S.tt = rad(clamp(c.lat * .5, -35, 45)) * 1 + rad(8); S.vy = 0; if (!suave || reduce) { S.yaw = S.ty; S.tilt = S.tt; S.ty = null; } S.dirty = true; },
+    ir(c, suave = true){ S.sel = c.id; S.tsc = 1; S.ty = rad(c.lon); S.tt = rad(clamp(c.lat * .5, -35, 45)) * 1 + rad(8); S.vy = 0; if (!suave || reduce) { S.yaw = S.ty; S.tilt = S.tt; S.ty = null; } S.dirty = true; },
     ruta(arr){ S.ruta = arr; S.dirty = true; },
-    verRuta(arr){ if (!arr.length) return; const la = arr.reduce((a, c) => a + c.lat, 0) / arr.length; let sx = 0, sz = 0; arr.forEach(c => { sx += Math.sin(rad(c.lon)); sz += Math.cos(rad(c.lon)); }); S.ty = Math.atan2(sx, sz); S.tt = rad(clamp(la * .5, -30, 40) + 8); S.dirty = true; if (reduce) { S.yaw = S.ty; S.tilt = S.tt; S.ty = null; } },
+    verRuta(arr){ // centra el globo en la ruta completa y ajusta el zoom para que se vea entera
+      if (!arr.length) { S.tsc = 1; return; }
+      let m = [0, 0, 0]; for (let i = 0; i < arr.length; i++) { const v = ptoVec(rad(arr[i].lat), rad(arr[i].lon)); m = [m[0] + v[0], m[1] + v[1], m[2] + v[2]]; if (i) for (let k = 1; k < 8; k++) { const u = slerp(ptoVec(rad(arr[i - 1].lat), rad(arr[i - 1].lon)), v, k / 8); m = [m[0] + u[0], m[1] + u[1], m[2] + u[2]]; } }
+      const n = Math.hypot(...m) || 1; m = m.map(x => x / n);
+      S.ty = Math.atan2(m[0], m[2]); S.tt = clamp(Math.asin(clamp(m[1], -1, 1)), rad(-80), rad(80));
+      let th = 0; arr.forEach(c => { const v = ptoVec(rad(c.lat), rad(c.lon)); th = Math.max(th, Math.acos(clamp(v[0] * m[0] + v[1] * m[1] + v[2] * m[2], -1, 1))); });
+      S.tsc = arr.length < 2 ? 1 : clamp(.4 / (.44 * Math.max(Math.sin(Math.min(th, 1.45)), .12)), .85, 1.08);
+      S.dirty = true; if (reduce) { S.yaw = S.ty; S.tilt = S.tt; S.ty = null; S.sc = S.tsc; R = Rb * S.sc; } },
     pinta(){ S.dirty = true; pinta(); }
   };
 }
@@ -121,6 +159,18 @@ let ruta = lget("rv_ruta", []).filter(id => ciu(id));
 const cont = () => { $$(".rcount").forEach(e => e.textContent = ruta.length); };
 cont();
 
+// ===== Datos de cada destino =====
+const BASE = ciu("medellin");
+const datos = c => {
+  const d = c.id === BASE.id ? null : km(BASE, c);
+  const vuelo = d ? "≈ " + Math.round(d / 800 + 1) + " h de vuelo" : "Punto de partida";
+  return `<div class="facts"><div><span class="lab">Hora local</span><b class="lt" data-tz="${c.tz}">${horaEn(c.tz)}</b></div><div><span class="lab">Clima típico</span><b>${c.c} °C</b></div><div><span class="lab">Desde ${BASE.n}</span><b>${d ? Math.round(d).toLocaleString("es-CO") + " km" : "Casa"}</b></div></div>
+  <p class="lab" style="margin-top:-4px">${vuelo}</p>
+  <div><span class="lab">Mejor época</span><div class="mbar">${MESES.map((m, i) => `<span><i class="${c.m.includes(i) ? "ok" : ""}"></i>${m[0]}</span>`).join("")}</div></div>
+  <ul class="imp">${c.i.map((t, k) => `<li><span>0${k + 1}</span>${t}</li>`).join("")}</ul>`;
+};
+setInterval(() => $$(".lt").forEach(e => e.textContent = horaEn(e.dataset.tz)), 20000);
+
 // ===== Inicio =====
 const heroG = $("#gHero");
 if (heroG) {
@@ -129,7 +179,7 @@ if (heroG) {
   $("#hotn").textContent = "Arrástralo o toca una ciudad";
   // historias con globo fijo
   const col = $("#col"), g2 = Globo($("#gStory"), { onPick: id => { const el = $(`[data-id="${id}"]`); el && el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block:"center" }); } });
-  col.innerHTML = CIUDADES.map((c, i) => `<article class="blk" data-id="${c.id}" data-i="${i}"><span class="num">${String(i + 1).padStart(2, "0")}</span><p class="lab"><b>${c.p}</b></p><h2>${c.n.split(" ").slice(0, -1).join(" ")} <em>${c.n.split(" ").slice(-1)}</em></h2><p><strong style="font-weight:600;color:var(--ink)">${c.t}</strong> ${c.s}</p><div class="tags">${c.tags.map(t => `<span>${t}</span>`).join("")}</div><div class="acts"><button type="button" class="btn ghost" data-add="${c.id}">${ruta.includes(c.id) ? "✓ En mi ruta" : "+ Agregar a mi ruta"}</button></div></article>`).join("");
+  col.innerHTML = CIUDADES.map((c, i) => `<article class="blk" data-id="${c.id}" data-i="${i}"><span class="num">${String(i + 1).padStart(2, "0")}</span><p class="lab"><b>${c.p}</b></p><h2>${c.n.split(" ").slice(0, -1).join(" ")} <em>${c.n.split(" ").slice(-1)}</em></h2><p><strong style="font-weight:600;color:var(--ink)">${c.t}</strong> ${c.s}</p><div class="tags">${c.tags.map(t => `<span>${t}</span>`).join("")}</div>${datos(c)}<div class="acts"><button type="button" class="btn ghost" data-add="${c.id}">${ruta.includes(c.id) ? "✓ En mi ruta" : "+ Agregar a mi ruta"}</button></div></article>`).join("");
   const bl = $$(".blk", col); let act = -1;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = +e.target.dataset.i; if (i !== act) { act = i; bl.forEach((b, k) => b.classList.toggle("on", k === i)); g2.ir(CIUDADES[i]); $("#hudn").textContent = CIUDADES[i].n; $("#hudc").textContent = `${String(i + 1).padStart(2, "0")} / ${CIUDADES.length}`; const prev = CIUDADES[(i + CIUDADES.length - 1) % CIUDADES.length]; g2.ruta(i ? [prev, CIUDADES[i]] : []); } } }), { rootMargin:"-45% 0px -45% 0px" });
   bl.forEach(b => io.observe(b));
@@ -140,6 +190,7 @@ if (heroG) {
 const planG = $("#gPlan");
 if (planG) {
   const q = new URLSearchParams(location.search); if (ciu(q.get("c")) && !ruta.includes(q.get("c"))) ruta.push(q.get("c"));
+  if (q.get("r")) { const rr = q.get("r").split(",").filter(id => ciu(id)); if (rr.length) { ruta = [...new Set(rr)]; lset("rv_ruta", ruta); } }
   const E = { mes:new Date().getMonth(), pax:2, est:new Set(["Cultura"]) };
   const gp = Globo(planG, { todos:false, auto:true, onPick: id => alterna(id) });
   const lista = () => ruta.map(ciu);
@@ -152,13 +203,19 @@ if (planG) {
     $$("#dest button").forEach(b => { const i = ruta.indexOf(b.dataset.id); b.setAttribute("aria-pressed", i >= 0); $(".o", b).textContent = i >= 0 ? String(i + 1).padStart(2, "0") : ""; });
     $$("#mes button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.m === E.mes)); $$("#est button").forEach(b => b.setAttribute("aria-pressed", E.est.has(b.dataset.s)));
     $("#pax").textContent = E.pax;
+    // mejor mes según las ciudades elegidas
+    const cuenta = MESES.map((_, i) => L.filter(c => c.m.includes(i)).length), mx = Math.max(0, ...cuenta);
+    $$("#mes button").forEach(b => b.classList.toggle("good", L.length > 0 && cuenta[+b.dataset.m] === L.length));
+    const mejores = MESES.filter((_, i) => mx > 0 && cuenta[i] === mx);
+    $("#best").innerHTML = !L.length ? "Elige destinos y te diremos cuál es el mejor mes." : mx === L.length ? `Mejor época para toda tu ruta: <b>${mejores.join(", ")}</b>` : mx > 0 ? `Mejor mes: <b>${mejores.join(", ")}</b> (${mx} de ${L.length} destinos en buena época)` : "Tus destinos tienen épocas muy distintas.";
+    const dias = L.reduce((a, c) => a + c.d, 0); $("#dv").textContent = L.length ? dias + " días" : "—";
     let d = 0, tramos = ""; for (let i = 0; i + 1 < L.length; i++) d += km(L[i], L[i + 1]);
-    $("#rt").innerHTML = L.length ? L.map((c, i) => `<div class="rt"><span class="n">${String(i + 1).padStart(2, "0")}</span><div>${c.n}<small>${c.p}${i ? " · " + Math.round(km(L[i - 1], c)).toLocaleString("es-CO") + " km desde " + L[i - 1].n : " · punto de partida"}</small></div><div class="mv"><button type="button" data-up="${i}" aria-label="Subir ${c.n}" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" data-dn="${i}" aria-label="Bajar ${c.n}" ${i === L.length - 1 ? "disabled" : ""}>↓</button></div></div>`).join("") : `<p class="empty">Aún no eliges destinos. Toca ciudades en la lista o en el globo.</p>`;
+    $("#rt").innerHTML = L.length ? L.map((c, i) => `<div class="rt"><span class="n">${String(i + 1).padStart(2, "0")}</span><div>${c.n}<small>${c.p} · <span class="dias">${c.d} días</span>${i ? " · " + Math.round(km(L[i - 1], c)).toLocaleString("es-CO") + " km desde " + L[i - 1].n : " · punto de partida"}</small></div><div class="mv"><button type="button" data-up="${i}" aria-label="Subir ${c.n}" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" data-dn="${i}" aria-label="Bajar ${c.n}" ${i === L.length - 1 ? "disabled" : ""}>↓</button></div></div>`).join("") : `<p class="empty">Aún no eliges destinos. Toca ciudades en la lista o en el globo.</p>`;
     $("#kmv").textContent = Math.round(d).toLocaleString("es-CO"); $("#stv").textContent = L.length; $("#hv").textContent = L.length > 1 ? "≈ " + Math.round(d / 800 + (L.length - 1) * 1.5) + " h" : "—";
     $("#path").textContent = L.length ? L.map(c => c.n).join(" → ") : "Tu ruta aparecerá aquí";
     $("#meta").innerHTML = `<b>${E.pax}</b> ${E.pax === 1 ? "viajero" : "viajeros"} · salida en <b>${MESES[E.mes]}</b> · estilo: <b>${[...E.est].join(", ") || "sin definir"}</b><br>Distancia total del recorrido: <b>${Math.round(d).toLocaleString("es-CO")} km</b> (línea recta entre ciudades)`;
     $("#wa").disabled = !L.length;
-    if (vuela && L.length) gp.verRuta(L);
+    if (vuela) gp.verRuta(L);
   }
   $("#dest").addEventListener("click", e => { const b = e.target.closest("button"); if (b) alterna(b.dataset.id); });
   $("#rt").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; let i; if (b.dataset.up !== undefined) { i = +b.dataset.up; [ruta[i - 1], ruta[i]] = [ruta[i], ruta[i - 1]]; } else if (b.dataset.dn !== undefined) { i = +b.dataset.dn; [ruta[i + 1], ruta[i]] = [ruta[i], ruta[i + 1]]; } else return; lset("rv_ruta", ruta); render(false); });
@@ -169,10 +226,109 @@ if (planG) {
     const nm = $("#nombre"); if (!nm.value.trim()) { nm.setAttribute("aria-invalid", "true"); $("#e-n").textContent = "Escribe tu nombre para enviar la solicitud."; nm.focus(); return; }
     nm.removeAttribute("aria-invalid"); $("#e-n").textContent = "";
     const L = lista(); let d = 0; for (let i = 0; i + 1 < L.length; i++) d += km(L[i], L[i + 1]);
-    window.open(`https://wa.me/${CFG.wa}?text=${encodeURIComponent(`Hola ${CFG.nombre}, soy ${nm.value.trim()}. Quiero planear un viaje:\n• Ruta: ${L.map(c => c.n).join(" → ")}\n• Viajeros: ${E.pax}\n• Salida: ${MESES[E.mes]}\n• Estilo: ${[...E.est].join(", ") || "sin definir"}\n• Distancia aprox.: ${Math.round(d).toLocaleString("es-CO")} km`)}`, "_blank", "noopener");
+    window.open(`https://wa.me/${CFG.wa}?text=${encodeURIComponent(`Hola ${CFG.nombre}, soy ${nm.value.trim()}. Quiero planear un viaje:\n• Ruta: ${L.map(c => c.n).join(" → ")}\n• Viajeros: ${E.pax}\n• Salida: ${MESES[E.mes]}\n• Estilo: ${[...E.est].join(", ") || "sin definir"}\n• Distancia aprox.: ${Math.round(d).toLocaleString("es-CO")} km\n• Días sugeridos: ${L.reduce((a, c) => a + c.d, 0)}`)}`, "_blank", "noopener");
     $("#okm").textContent = "Listo. Se abrió WhatsApp con tu ruta. Envíalo para que te armemos la propuesta.";
   };
   $("#nombre").addEventListener("input", () => { $("#nombre").removeAttribute("aria-invalid"); $("#e-n").textContent = ""; });
-  $("#limpiar").onclick = () => { ruta = []; lset("rv_ruta", ruta); render(false); };
+  $("#orden").onclick = () => { // vecino más cercano, empezando por el primer destino
+    if (ruta.length < 3) return; const pend = ruta.slice(1).map(ciu), out = [ciu(ruta[0])];
+    while (pend.length) { const u = out[out.length - 1]; pend.sort((a, b) => km(u, a) - km(u, b)); out.push(pend.shift()); }
+    ruta = out.map(c => c.id); lset("rv_ruta", ruta); render(true); };
+  $("#copiar").onclick = async () => { const url = location.origin + location.pathname + "?r=" + ruta.join(","), b = $("#copiar");
+    try { await navigator.clipboard.writeText(url); b.textContent = "¡Enlace copiado!"; } catch { prompt("Copia este enlace:", url); }
+    setTimeout(() => b.textContent = "Copiar enlace", 1800); };
+  $("#limpiar").onclick = () => { ruta = []; lset("rv_ruta", ruta); render(true); };
   render(true); if (!ruta.length) gp.S.yaw = rad(-70);
 }
+
+
+// ===== Capa de movimiento y ambiente =====
+(function ambiente() {
+  const gs = window.gsap && window.ScrollTrigger;
+  let lenis = null;
+
+  // barra de progreso (funciona con o sin librerías)
+  const prog = $("#prog");
+  const pr = () => { if (prog) prog.style.transform = `scaleX(${clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), 0, 1)})`; };
+  addEventListener("scroll", pr, { passive: true }); pr();
+
+  // estrellas del héroe: parpadean, siguen al mouse y de vez en cuando cruza una fugaz
+  const sc = $("#stars");
+  if (sc) {
+    const cx = sc.getContext("2d"); let W = 0, H = 0, dpr = 1, mx = 0, my = 0, vis = true, fug = null;
+    const E = Array.from({ length: 170 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() * .9 + .1, f: Math.random() * 6.28, v: .4 + Math.random() * 1.4 }));
+    const tam = () => { dpr = Math.min(2, devicePixelRatio || 1); const r = sc.getBoundingClientRect(); W = r.width; H = r.height; sc.width = W * dpr; sc.height = H * dpr; };
+    new ResizeObserver(tam).observe(sc); tam();
+    addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+    new IntersectionObserver(es => vis = es[0].isIntersecting).observe(sc);
+    const dib = t => {
+      requestAnimationFrame(dib); if (!vis) return;
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+      for (const s of E) {
+        const x = ((s.x * W + mx * -30 * s.z) % W + W) % W, y = s.y * H + my * -30 * s.z, a = reduce ? .5 * s.z : (.25 + .6 * s.z) * (.55 + .45 * Math.sin(t / 1000 * s.v + s.f));
+        cx.fillStyle = s.z > .8 ? `rgba(255,222,170,${a})` : `rgba(200,240,235,${a})`; cx.beginPath(); cx.arc(x, y, .4 + s.z * 1.1, 0, 7); cx.fill();
+      }
+      if (!reduce) {
+        if (!fug && Math.random() < .004) fug = { x: Math.random() * W * .7, y: Math.random() * H * .4, l: 0 };
+        if (fug) { fug.l += .022; const k = fug.l, x = fug.x + k * 260, y = fug.y + k * 110, g = cx.createLinearGradient(x, y, x - 90, y - 38); g.addColorStop(0, `rgba(255,236,200,${.9 * (1 - k)})`); g.addColorStop(1, "rgba(255,236,200,0)"); cx.strokeStyle = g; cx.lineWidth = 1.4; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x - 90, y - 38); cx.stroke(); if (k >= 1) fug = null; }
+      }
+    };
+    requestAnimationFrame(dib);
+  }
+
+  // reloj mundial: cinta con la hora local de cada destino
+  const tk = $("#tk");
+  if (tk) {
+    const pinta = () => {
+      const h = CIUDADES.map(c => { const hh = horaN(c.tz), dia = hh >= 7 && hh < 19; return `<span><i class="${dia ? "d" : "n"}"></i>${c.n} <b>${horaEn(c.tz)}</b></span>`; }).join("");
+      tk.innerHTML = h + h;
+    };
+    pinta(); setInterval(pinta, 30000);
+    if (gs && !reduce) gsap.to(tk, { xPercent: -50, duration: 60, ease: "none", repeat: -1 });
+  }
+
+  if (!gs || reduce) return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  // scroll suave sincronizado
+  if (window.Lenis) {
+    lenis = new Lenis({ lerp: .1 });
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+    $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => { const t = $(a.getAttribute("href")); if (!t) return; e.preventDefault(); lenis.scrollTo(t, { duration: 1.4 }); }));
+  }
+
+  // letras que suben
+  const dividir = el => {
+    const out = [], label = el.textContent.replace(/\s+/g, " ").trim(), clon = el.cloneNode(true); el.textContent = ""; el.setAttribute("aria-label", label);
+    const rec = (nodo, dest) => nodo.childNodes.forEach(n => {
+      if (n.nodeType === 3) n.textContent.split(/(\s+)/).forEach(tok => {
+        if (!tok) return; if (/^\s+$/.test(tok)) { dest.appendChild(document.createTextNode(" ")); return; }
+        const w = document.createElement("span"); w.className = "w"; w.setAttribute("aria-hidden", "true");
+        [...tok].forEach(ch => { const s = document.createElement("span"); s.className = "ch"; s.textContent = ch; w.appendChild(s); out.push(s); }); dest.appendChild(w);
+      });
+      else if (n.nodeName === "BR") dest.appendChild(document.createElement("br"));
+      else { const c = n.cloneNode(false); dest.appendChild(c); rec(n, c); }
+    });
+    rec(clon, el); return out;
+  };
+  const h1 = $(".hero h1");
+  if (h1) {
+    const ch = dividir(h1);
+    gsap.from(ch, { yPercent: 70, opacity: 0, rotate: 5, filter: "blur(8px)", duration: 1.1, ease: "power4.out", stagger: .03, delay: .15 });
+    gsap.from([".ht .lab", ".ht .lead", ".ht .cta"], { y: 24, opacity: 0, duration: 1, ease: "power3.out", stagger: .15, delay: .8 });
+    gsap.from(".hero .gl", { scale: .86, opacity: 0, duration: 1.8, ease: "expo.out" });
+    gsap.to(".hero .gl", { yPercent: -6, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+    gsap.to(".stars", { yPercent: 14, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+  }
+  const fh = $(".fin h2");
+  if (fh) { const ch = dividir(fh); gsap.from(ch, { yPercent: 80, opacity: 0, duration: 1, ease: "power4.out", stagger: .02, scrollTrigger: { trigger: fh, start: "top 85%" } }); gsap.from(".fin .btn", { y: 30, opacity: 0, duration: 1, delay: .4, scrollTrigger: { trigger: fh, start: "top 85%" } }); }
+  // panel del planificador aparece escalonado
+  const pn = $$(".panel > *"); if (pn.length) gsap.from(pn, { y: 36, opacity: 0, duration: .9, ease: "power3.out", stagger: .1, delay: .2 });
+
+  // botones magnéticos
+  if (matchMedia("(hover:hover)").matches) $$(".btn,.chipr").forEach(b => {
+    b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * .22, y: (e.clientY - r.top - r.height / 2) * .3, duration: .35 }); });
+    b.addEventListener("pointerleave", () => gsap.to(b, { x: 0, y: 0, duration: .6, ease: "elastic.out(1,.5)" }));
+  });
+})();
