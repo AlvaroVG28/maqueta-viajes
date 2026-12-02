@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruta Viva | Cada lugar, una historia</title>
+<meta name="description" content="Viajes con historia. Explora el globo, descubre destinos y arma tu ruta.">
+<meta name="theme-color" content="#04070b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Newsreader:ital,wght@0,300;1,300&family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<header class="hd">
+  <a class="logo" href="index.html"><span class="ico"></span><span class="nombre">Ruta Viva</span></a>
+  <nav aria-label="Principal"><a class="l" href="index.html" aria-current="page">Explorar</a><a class="l" href="planear.html">Planear viaje</a><a class="chipr" href="planear.html" aria-label="Mi ruta">Mi ruta <b class="rcount">0</b></a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="net" aria-hidden="true"></div>
+  <div class="gl"><canvas class="globe" id="gHero" role="img" aria-label="Globo terráqueo interactivo con destinos. Arrástralo para girarlo."></canvas></div>
+  <div class="ht">
+    <p class="lab"><b>●</b> Viajes con historia</p>
+    <h1>Cada lugar,<br>una <em>historia</em>.</h1>
+    <p class="lead">Explora el mundo desde un globo vivo. Descubre destinos, escucha su historia y arma una ruta a tu medida.</p>
+    <div class="cta"><a class="btn" href="#historias">Recorrer destinos ↓</a><a class="btn ghost" href="planear.html">Planear mi viaje</a></div>
+  </div>
+  <div class="cue lab" aria-hidden="true"><i></i>Desliza</div>
+  <div class="hot lab" aria-live="polite">Destino<b id="hotn"></b></div>
+</section>
+
+<section class="story" id="historias">
+  <div class="col" id="col"></div>
+  <div class="sticky"><div class="gl"><canvas class="globe" id="gStory" role="img" aria-label="Globo que viaja a cada destino mientras lees."></canvas></div>
+    <div class="hudc" aria-hidden="true"><span id="hudn">—</span><b id="hudc">00 / 00</b></div></div>
+</section>
+
+<section class="fin"><div class="in"><h2>¿Cuál será tu <em>próxima</em> historia?</h2><a class="btn" href="planear.html">Armar mi ruta →</a></div></section>
+</main>
+<footer><span><span class="nombre">Ruta Viva</span> · Agencia de viajes (ejemplo)</span><span>© 2026 · Hecho en Colombia</span></footer>
+<script src="script.js"></script>
+</body></html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planear viaje | Ruta Viva</title>
+<meta name="description" content="Arma tu ruta sobre el globo, mira la distancia del recorrido y envía tu solicitud por WhatsApp.">
+<meta name="theme-color" content="#04070b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Newsreader:ital,wght@0,300;1,300&family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<header class="hd">
+  <a class="logo" href="index.html"><span class="ico"></span><span class="nombre">Ruta Viva</span></a>
+  <nav aria-label="Principal"><a class="l" href="index.html">Explorar</a><a class="l" href="planear.html" aria-current="page">Planear viaje</a><a class="chipr" href="planear.html" aria-label="Mi ruta">Mi ruta <b class="rcount">0</b></a></nav>
+</header>
+
+<main class="plan">
+  <div class="vis"><div class="gl"><canvas class="globe" id="gPlan" role="img" aria-label="Globo con tu ruta marcada. Toca una ciudad para agregarla o quitarla."></canvas></div>
+    <div class="stat"><span>Distancia<b><span id="kmv">0</span> km</b></span><span>Destinos<b id="stv">0</b></span><span>Vuelo aprox.<b id="hv">—</b></span></div></div>
+  <div class="panel">
+    <div><p class="lab"><b>●</b> Planificador</p><h1>Arma tu <em>ruta</em>.</h1></div>
+    <div class="sec"><h2><b>01</b>Destinos</h2><div class="chips" id="dest" role="group" aria-label="Destinos"></div><div class="route" id="rt"></div>
+      <button class="btn ghost" id="limpiar" type="button" style="margin-top:16px;padding:10px 20px;font-size:.8rem">Limpiar ruta</button></div>
+    <div class="sec"><h2><b>02</b>Mes de salida</h2><div class="chips" id="mes" role="group" aria-label="Mes"></div></div>
+    <div class="sec"><h2><b>03</b>Viajeros</h2><div class="step"><button id="pm" type="button" aria-label="Menos viajeros">−</button><b id="pax" aria-live="polite">2</b><button id="pp" type="button" aria-label="Más viajeros">+</button></div></div>
+    <div class="sec"><h2><b>04</b>Estilo de viaje</h2><div class="chips" id="est" role="group" aria-label="Estilo"></div></div>
+    <div class="sum">
+      <p class="lab">Tu propuesta</p><p class="path" id="path"></p><p class="meta" id="meta"></p>
+      <label class="sr" for="nombre">Tu nombre</label><input id="nombre" placeholder="Tu nombre" autocomplete="name" aria-describedby="e-n"><div class="err" id="e-n" role="alert"></div>
+      <button class="btn" id="wa" type="button" disabled>Enviar por WhatsApp</button><div class="okm" id="okm" role="status"></div>
+    </div>
+  </div>
+</main>
+<footer><span><span class="nombre">Ruta Viva</span> · Agencia de viajes (ejemplo)</span><span>© 2026 · Hecho en Colombia</span></footer>
+<script src="script.js"></script>
+</body></html>
