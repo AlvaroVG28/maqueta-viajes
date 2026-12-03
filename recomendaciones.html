@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recomendaciones | Ruta Viva</title>
+<meta name="description" content="Qué comer, qué llevar y cuándo viajar a cada destino.">
+<meta name="theme-color" content="#04070b">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<header class="hd">
+  <a class="logo" href="index.html"><span class="ico"></span><span class="nombre">Ruta Viva</span></a>
+  <nav aria-label="Principal"><a class="l" href="index.html">Explorar</a><a class="l" href="recomendaciones.html" aria-current="page">Recomendaciones</a><a class="l" href="planear.html">Planear viaje</a><a class="chipr" href="planear.html" aria-label="Mi ruta">Mi ruta <b class="rcount">0</b></a></nav>
+</header>
+
+<main class="rec">
+  <section class="rh"><p class="lab"><b>●</b> Antes de salir</p><h1>Recomendaciones <em>para tu viaje</em>.</h1><p class="lead">Elige un destino y mira qué comer, qué llevar, cómo moverte y en qué mes conviene ir.</p>
+    <div class="rf"><div class="chips" id="recTags" role="group" aria-label="Filtrar por interés"></div><label class="lab" for="recMes">¿Cuándo viajas?</label><select id="recMes"></select></div></section>
+  <section class="rgrid" id="recGrid" aria-live="polite"></section>
+  <section class="cred"><h2 class="lab">Créditos de las fotos</h2><ul id="creditos"></ul></section>
+</main>
+<dialog id="recDlg" aria-label="Detalle del destino"><button class="x" type="button" aria-label="Cerrar">×</button><div id="recBody"></div></dialog>
+<footer><span><span class="nombre">Ruta Viva</span> · Agencia de viajes (ejemplo)</span><span>© 2026 · Hecho en Colombia</span></footer>
+<script src="fotos.js"></script><script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/lenis.min.js"></script><script src="script.js"></script>
+</body></html>

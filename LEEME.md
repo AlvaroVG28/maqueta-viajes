@@ -31,9 +31,13 @@ Al inicio de `script.js`: `CFG` (nombre, WhatsApp) y `CIUDADES` (nombre, país, 
 ## Accesibilidad
 Foco visible, los controles del planificador son botones con etiquetas, y respeta "reducir movimiento" (el globo no gira solo ni pulsa).
 
-## Novedades (v2)
-- Línea de la ruta pegada al globo (ya no se desplaza al girar), con distancia, destellos y numeración.
-- Globo con día y noche según la hora real, estrellas y cinta de hora mundial.
-- Cada destino con hora local, clima típico, distancia desde Medellín, mejor época e imperdibles (datos aproximados de ejemplo: están en `EXTRA` en `script.js`).
-- Planificador: mejor mes, días sugeridos, ordenar por cercanía y copiar enlace.
-- Fuentes (Sora, Newsreader, JetBrains Mono) y librerías (GSAP, Lenis) incluidas en `fonts/` y `vendor/`; no necesita internet.
+## Novedades (v3)
+- **20 destinos** (antes 10) con foto real, datos y recomendaciones.
+- **Fotos reales** de Wikimedia Commons (licencias libres). Cada foto muestra su autor y licencia al pie y en la lista de créditos de `recomendaciones.html`. Están en `assets/dest/` (`id.webp` grande y `id-t.webp` miniatura) y sus créditos en `fotos.js`.
+- **Salida desde tu ciudad:** lista de ciudades o botón "Usar mi ubicación" (GPS del navegador). La ubicación se queda en el dispositivo y no se envía a nadie. Con ella se recalculan distancias, horas de vuelo y la estimación de costos.
+- **Estimación de costos** (de ejemplo): vuelos por tramo (base + valor por km) y gasto diario en destino. No es una cotización real; el botón de WhatsApp envía la ruta con el estimado para que la agencia cotice los vuelos de verdad.
+- **Página Recomendaciones** (`recomendaciones.html`): filtro por interés y por mes, y ficha de cada destino con qué comer, qué llevar, cómo moverse, consejo, mejor época y presupuesto diario.
+- Menú inferior en celular.
+
+## Qué cambiar
+`script.js`: `CIUDADES` (destinos), `REC` (recomendaciones y presupuesto diario), `EXTRA` (zona horaria, clima, días, mejores meses), `HUBS` (ciudades de salida), `vueloUSD` (fórmula del estimado) y `COP` (tasa de ejemplo).

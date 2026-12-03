@@ -10,10 +10,44 @@ const CIUDADES = [
   { id:"estambul",  n:"Estambul",        p:"Turquía",   lat:41.01,  lon:28.98,   tags:["Historia", "Gastronomía"],   t:"Dos continentes, una sola ciudad.",                    s:"Entre mezquitas, barcos y bazares, aquí se mezclan mundos. Un viaje para mirar el estrecho con una taza de té en la mano." },
   { id:"ciudadcabo",n:"Ciudad del Cabo", p:"Sudáfrica", lat:-33.92, lon:18.42,   tags:["Naturaleza", "Aventura"],    t:"Una montaña plana frente al océano.",                  s:"El mar, el viento y una montaña que domina todo. Un lugar para caminar con vista y comer frente al agua." },
   { id:"tokio",     n:"Tokio",           p:"Japón",     lat:35.68,  lon:139.69,  tags:["Ciudad", "Gastronomía"],     t:"Neón, templos y trenes puntuales.",                    s:"Una ciudad que mezcla lo muy antiguo con lo muy nuevo. Se viaja de barrio en barrio, y cada uno parece otro país." },
-  { id:"sidney",    n:"Sídney",          p:"Australia", lat:-33.87, lon:151.21,  tags:["Mar", "Ciudad"],             t:"Bahías, ferris y playas urbanas.",                     s:"Una ciudad abierta al agua, donde el plan es caminar por la costa, nadar y ver el sol caer sobre el puerto." }
+  { id:"sidney",    n:"Sídney",          p:"Australia", lat:-33.87, lon:151.21,  tags:["Mar", "Ciudad"],             t:"Bahías, ferris y playas urbanas.",                     s:"Una ciudad abierta al agua, donde el plan es caminar por la costa, nadar y ver el sol caer sobre el puerto." },
+  { id:"paris",      n:"París",           p:"Francia",   lat:48.86,  lon:2.35,    tags:["Cultura", "Gastronomía"],    t:"Luz, río y café en cada esquina.",                     s:"Una ciudad para caminar junto al Sena, sentarse en una terraza sin afán y dejarse sorprender por sus museos y barrios." },
+  { id:"roma",       n:"Roma",            p:"Italia",    lat:41.90,  lon:12.50,   tags:["Historia", "Gastronomía"],   t:"Mil años de historia a cada paso.",                    s:"Entre ruinas, fuentes y plazas, Roma se recorre mejor a pie, con un helado en la mano y sin mirar el reloj." },
+  { id:"barcelona",  n:"Barcelona",       p:"España",    lat:41.39,  lon:2.17,    tags:["Mar", "Cultura"],            t:"Gaudí, playa y tapas hasta tarde.",                    s:"Una ciudad que mezcla arquitectura de fantasía con mar abierto. Se almuerza tarde, se cena más tarde y se camina siempre." },
+  { id:"nuevayork",  n:"Nueva York",      p:"Estados Unidos", lat:40.71, lon:-74.01, tags:["Ciudad", "Cultura"],        t:"La ciudad que nunca baja el ritmo.",                   s:"Rascacielos, parques enormes y barrios que parecen países distintos. Un viaje para caminar mucho y mirar hacia arriba." },
+  { id:"rio",        n:"Río de Janeiro",  p:"Brasil",    lat:-22.91, lon:-43.17,  tags:["Mar", "Naturaleza"],         t:"Montañas que caen directo al mar.",                    s:"Playas famosas, morros verdes y música en cada plaza. Aquí el plan es subir a mirar y bajar a bailar." },
+  { id:"buenosaires",n:"Buenos Aires",    p:"Argentina", lat:-34.60, lon:-58.38,  tags:["Cultura", "Gastronomía"],    t:"Tango, parrilla y librerías abiertas de noche.",       s:"Una ciudad europea con alma latina. Se camina por barrios de colores, se come carne despacio y se baila hasta tarde." },
+  { id:"dubai",      n:"Dubái",           p:"Emiratos Árabes", lat:25.20, lon:55.27, tags:["Ciudad", "Aventura"],       t:"Desierto, rascacielos y lujo a otra escala.",          s:"Una ciudad que sorprende por exagerada: la torre más alta del mundo a un rato de las dunas." },
+  { id:"bangkok",    n:"Bangkok",         p:"Tailandia", lat:13.76,  lon:100.50,  tags:["Gastronomía", "Cultura"],    t:"Templos dorados y comida callejera infinita.",         s:"Calor, motos, mercados y templos que brillan. Un viaje para comer de pie y navegar el río al atardecer." },
+  { id:"bali",       n:"Bali",            p:"Indonesia", lat:-8.51,  lon:115.26,  tags:["Naturaleza", "Descanso"],    t:"Arrozales, templos y atardeceres de postal.",          s:"Una isla para bajar el ritmo: yoga por la mañana, cascadas al mediodía y mar al final del día." },
+  { id:"elcairo",    n:"El Cairo",        p:"Egipto",    lat:30.04,  lon:31.24,   tags:["Historia", "Aventura"],      t:"Faraones, bazares y el Nilo al atardecer.",            s:"Una ciudad enorme y ruidosa con las pirámides a las afueras. Un viaje al origen de muchas historias." }
 ];
+const ORDEN = ["cartagena","medellin","cusco","rio","buenosaires","mexico","nuevayork","lisboa","barcelona","paris","roma","marrakech","estambul","elcairo","dubai","bangkok","bali","tokio","sidney","ciudadcabo"];
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 const ESTILOS = ["Cultura", "Naturaleza", "Gastronomía", "Descanso"];
+// recomendaciones por destino (texto de ejemplo; usd = gasto diario por persona en destino, sin vuelos)
+const REC = {
+  cartagena:{usd:90,comer:["Cazuela de mariscos","Arepa de huevo","Cocadas en la plaza"],llevar:"Ropa muy ligera, sombrero, repelente y sandalias cómodas.",moverse:"A pie dentro de la ciudad amurallada; taxi o lancha para las islas.",tip:"Camina temprano o al atardecer: entre las 12 y las 3 el calor aprieta."},
+  medellin:{usd:70,comer:["Bandeja paisa","Buñuelos con café","Frutas en Plaza Minorista"],llevar:"Capa ligera para la noche y calzado cómodo para las laderas.",moverse:"El Metro y el Metrocable son rápidos y seguros; taxi por app de noche.",tip:"Sube al Parque Arví en Metrocable: es el mejor paseo corto."},
+  cusco:{usd:70,comer:["Cuy y alpaca","Sopa de quinua","Chocolate caliente andino"],llevar:"Capas de abrigo, protector solar fuerte y botella reutilizable.",moverse:"A pie por el centro; tren o bus hacia Machu Picchu.",tip:"Pasa 1 o 2 días aclimatándote a la altura antes de caminar mucho."},
+  mexico:{usd:75,comer:["Tacos al pastor","Chilaquiles","Elote en la calle"],llevar:"Ropa por capas y zapatos cerrados para caminar.",moverse:"Metro y Metrobús baratos; apps de taxi para la noche.",tip:"Los domingos cierran calles para caminar y andar en bici: aprovéchalos."},
+  lisboa:{usd:110,comer:["Pastel de nata","Bacalao","Sardinas asadas"],llevar:"Zapatos con buen agarre: las cuestas y el empedrado cansan.",moverse:"Tranvía, metro y a pie; el tranvía 28 se llena temprano.",tip:"Mira el atardecer desde un mirador; hay muchos y casi todos son gratis."},
+  marrakech:{usd:70,comer:["Tajín de cordero","Cuscús los viernes","Té de menta"],llevar:"Ropa cómoda que cubra hombros y rodillas, y pañuelo para el polvo.",moverse:"A pie por la medina; taxis con precio acordado antes de subir.",tip:"Regatea con una sonrisa: el primer precio casi nunca es el final."},
+  estambul:{usd:85,comer:["Kebab y baklava","Pescado en el puente","Té turco"],llevar:"Ropa cómoda y pañuelo para entrar a mezquitas.",moverse:"Tranvía y ferris; el ferri por el Bósforo es un paseo en sí mismo.",tip:"Visita las mezquitas fuera de las horas de oración."},
+  ciudadcabo:{usd:80,comer:["Braai (parrilla)","Pescado fresco del puerto","Vinos del Cabo"],llevar:"Cortavientos, protector solar y botas ligeras para la montaña.",moverse:"Auto alquilado o tours; transporte público limitado.",tip:"Revisa el clima antes de subir a Table Mountain: el teleférico cierra con viento."},
+  tokio:{usd:130,comer:["Ramen","Sushi de mercado","Okonomiyaki"],llevar:"Zapatos cómodos (se camina mucho) y efectivo para lugares pequeños.",moverse:"Metro y trenes impecables; compra una tarjeta recargable.",tip:"No propina: en Japón no se acostumbra y puede incomodar."},
+  sidney:{usd:150,comer:["Pescado con papas","Meat pie","Flat white"],llevar:"Protector solar de sobra, gafas y traje de baño.",moverse:"Ferris, tren y tranvía; el ferri a Manly es un clásico.",tip:"Camina de Bondi a Coogee: unas 2 horas de acantilados y playas."},
+  paris:{usd:170,comer:["Croissant y café","Baguette con queso","Crepas"],llevar:"Zapatos cómodos y una chaqueta, incluso en verano.",moverse:"Metro y a pie; evita el auto en el centro.",tip:"Reserva la Torre Eiffel y el Louvre con anticipación para evitar filas."},
+  roma:{usd:140,comer:["Pasta carbonara","Pizza al taglio","Gelato"],llevar:"Zapatos cómodos y ropa que cubra hombros para entrar a iglesias.",moverse:"Casi todo se hace a pie; metro para distancias largas.",tip:"Toma agua gratis de las fuentes públicas (nasoni)."},
+  barcelona:{usd:130,comer:["Tapas","Paella","Crema catalana"],llevar:"Ropa ligera, zapatos cómodos y traje de baño.",moverse:"Metro y a pie; la ciudad es compacta.",tip:"Cuida tus cosas en zonas muy turísticas como Las Ramblas."},
+  nuevayork:{usd:220,comer:["Pizza por porción","Bagel con salmón","Hot dog de carrito"],llevar:"Ropa por capas y los zapatos más cómodos que tengas.",moverse:"Metro 24 horas y mucho caminar.",tip:"Camina el puente de Brooklyn al atardecer, de Brooklyn hacia Manhattan."},
+  rio:{usd:85,comer:["Feijoada","Açaí","Pastel de feria"],llevar:"Ropa de playa, sandalias y protector solar.",moverse:"Metro y apps de taxi; evita llevar objetos de valor a la playa.",tip:"Sube al Cristo Redentor en la mañana, cuando hay menos nubes."},
+  buenosaires:{usd:80,comer:["Asado y provoleta","Empanadas","Medialunas con café"],llevar:"Ropa por capas, según la estación.",moverse:"Subte (metro) y colectivos con tarjeta SUBE.",tip:"Las cenas son tarde: reserva después de las 9 de la noche."},
+  dubai:{usd:180,comer:["Shawarma","Machboos","Dátiles con café árabe"],llevar:"Ropa ligera y respetuosa, y un abrigo fino para los centros comerciales con aire acondicionado.",moverse:"Metro limpio y taxis; el calor hace difícil caminar mucho.",tip:"Evita el verano (junio a agosto): el calor es extremo."},
+  bangkok:{usd:60,comer:["Pad thai","Mango con arroz pegajoso","Tom yum"],llevar:"Ropa fresca, pañuelo para templos y repelente.",moverse:"Skytrain, metro y barcos por el río; tuk-tuk para el paseo.",tip:"Cubre hombros y rodillas para entrar a templos."},
+  bali:{usd:65,comer:["Nasi goreng","Satay","Frutas tropicales"],llevar:"Traje de baño, repelente, impermeable ligero y sandalias.",moverse:"Moto o conductor privado; el tráfico es lento.",tip:"Reserva un conductor por día: sale más barato que taxis sueltos."},
+  elcairo:{usd:55,comer:["Koshari","Falafel","Té con hierbabuena"],llevar:"Ropa ligera que cubra hombros, sombrero y mucha agua.",moverse:"Apps de taxi y metro; para las pirámides, un guía de confianza.",tip:"Visita las pirámides temprano, antes del calor y de los grupos."}
+};
 // datos extra por ciudad: zona horaria, clima típico (°C, aprox.), días sugeridos, mejores meses (0=Ene) e imperdibles
 const EXTRA = {
   cartagena:{tz:"America/Bogota",c:28,d:4,m:[11,0,1,2,3],i:["Ciudad amurallada","Islas del Rosario","Getsemaní al atardecer"]},
@@ -25,11 +59,53 @@ const EXTRA = {
   estambul:{tz:"Europe/Istanbul",c:16,d:5,m:[3,4,8,9],i:["Santa Sofía","Gran Bazar","Paseo por el Bósforo"]},
   ciudadcabo:{tz:"Africa/Johannesburg",c:20,d:5,m:[10,11,0,1,2],i:["Table Mountain","Cabo de Buena Esperanza","Ruta del vino"]},
   tokio:{tz:"Asia/Tokyo",c:16,d:6,m:[2,3,9,10],i:["Asakusa","Shibuya al anochecer","Monte Fuji"]},
+  paris:{tz:"Europe/Paris",c:12,d:5,m:[3,4,5,8,9],i:["Torre Eiffel al atardecer","Louvre y Orsay","Montmartre"]},
+  roma:{tz:"Europe/Rome",c:16,d:4,m:[3,4,8,9],i:["Coliseo y Foro","Vaticano","Trastevere de noche"]},
+  barcelona:{tz:"Europe/Madrid",c:16,d:4,m:[4,5,8,9],i:["Sagrada Familia","Parque Güell","Barrio Gótico"]},
+  nuevayork:{tz:"America/New_York",c:13,d:5,m:[3,4,8,9,10],i:["Central Park","Puente de Brooklyn","Times Square de noche"]},
+  rio:{tz:"America/Sao_Paulo",c:24,d:5,m:[3,4,8,9],i:["Cristo Redentor","Pan de Azúcar","Playa de Ipanema"]},
+  buenosaires:{tz:"America/Argentina/Buenos_Aires",c:18,d:4,m:[2,3,8,9,10],i:["La Boca y Caminito","Recoleta","Noche de tango"]},
+  dubai:{tz:"Asia/Dubai",c:28,d:4,m:[10,11,0,1,2],i:["Burj Khalifa","Safari en el desierto","Zoco del oro"]},
+  bangkok:{tz:"Asia/Bangkok",c:29,d:4,m:[10,11,0,1],i:["Wat Arun","Mercado flotante","Chinatown de noche"]},
+  bali:{tz:"Asia/Makassar",c:27,d:6,m:[3,4,5,8,9],i:["Arrozales de Tegallalang","Templos sobre el agua","Atardecer en Uluwatu"]},
+  elcairo:{tz:"Africa/Cairo",c:22,d:4,m:[9,10,2,3],i:["Pirámides de Giza","Museo Egipcio","Bazar Khan el-Khalili"]},
   sidney:{tz:"Australia/Sydney",c:22,d:5,m:[8,9,10,2,3],i:["Casa de la Ópera","Caminata Bondi–Coogee","Blue Mountains"]}
 };
-CIUDADES.forEach(c => Object.assign(c, EXTRA[c.id]));
+CIUDADES.forEach(c => Object.assign(c, EXTRA[c.id], REC[c.id]));
+CIUDADES.sort((a, b) => ORDEN.indexOf(a.id) - ORDEN.indexOf(b.id));
+// ===== Punto de salida: lista de ciudades o ubicación del navegador (se queda en el dispositivo) =====
+const HUBS = [
+  { n:"Medellín", lat:6.25, lon:-75.57 }, { n:"Bogotá", lat:4.71, lon:-74.07 }, { n:"Cali", lat:3.45, lon:-76.53 }, { n:"Barranquilla", lat:10.96, lon:-74.78 },
+  { n:"Cartagena", lat:10.39, lon:-75.48 }, { n:"Ciudad de México", lat:19.43, lon:-99.13 }, { n:"Lima", lat:-12.05, lon:-77.04 }, { n:"Quito", lat:-0.18, lon:-78.47 },
+  { n:"Buenos Aires", lat:-34.60, lon:-58.38 }, { n:"Santiago", lat:-33.45, lon:-70.67 }, { n:"São Paulo", lat:-23.55, lon:-46.63 }, { n:"Miami", lat:25.76, lon:-80.19 },
+  { n:"Nueva York", lat:40.71, lon:-74.01 }, { n:"Madrid", lat:40.42, lon:-3.70 }
+];
+let ORIGEN = (() => { try { return JSON.parse(localStorage.getItem("rv_origen")); } catch { return null; } })(); if (!ORIGEN || typeof ORIGEN.lat !== "number") ORIGEN = HUBS[0];
+const origenCbs = [];
+const setOrigen = o => { ORIGEN = o; lset("rv_origen", o); origenCbs.forEach(f => f()); };
+function origenUI(el) {
+  if (!el) return;
+  const enLista = HUBS.some(h => h.n === ORIGEN.n);
+  el.innerHTML = `<label class="lab" for="orSel">Salgo desde</label><select id="orSel">${HUBS.map(h => `<option value="${h.n}" ${h.n === ORIGEN.n ? "selected" : ""}>${h.n}</option>`).join("")}${enLista ? "" : `<option value="__gps" selected>${ORIGEN.n}</option>`}</select><button class="btn ghost sm" id="orGps" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg> Usar mi ubicación</button><span class="orm" id="orMsg" role="status"></span>`;
+  $("#orSel", el).addEventListener("change", e => { const h = HUBS.find(x => x.n === e.target.value); if (h) setOrigen(h); });
+  $("#orGps", el).addEventListener("click", () => {
+    const msg = $("#orMsg", el);
+    if (!navigator.geolocation) { msg.textContent = "Tu navegador no permite ubicación. Elige tu ciudad en la lista."; return; }
+    msg.textContent = "Buscando tu ubicación…";
+    navigator.geolocation.getCurrentPosition(pos => {
+      const p = { lat: pos.coords.latitude, lon: pos.coords.longitude }, cerca = HUBS.map(h => [km(p, h), h]).sort((a, b) => a[0] - b[0])[0];
+      const o = { n: cerca[0] < 120 ? "Cerca de " + cerca[1].n : "Tu ubicación", lat: p.lat, lon: p.lon, gps: true };
+      setOrigen(o); origenUI(el); $("#orMsg", el).textContent = "Listo. Tu ubicación se usa solo en tu navegador; no se envía a nadie.";
+    }, () => { msg.textContent = "No pude saber dónde estás (¿negaste el permiso?). Elige tu ciudad en la lista."; }, { timeout: 9000, maximumAge: 600000 });
+  });
+}
+// precio estimado de vuelo por persona (USD), solo orientativo: base + valor por km
+const vueloUSD = d => [Math.round(60 + .045 * d), Math.round(110 + .085 * d)];
+const COP = 4000; // tasa de ejemplo
 const horaEn = tz => new Intl.DateTimeFormat("es-CO", { timeZone: tz, hour:"2-digit", minute:"2-digit", hour12:false }).format(new Date());
 const horaN = tz => +new Intl.DateTimeFormat("en-US", { timeZone: tz, hour:"numeric", hour12:false }).format(new Date()) % 24;
+const FOTOS = window.FOTOS || {};
+const foto = (c, cls = "ph") => { const F = FOTOS[c.id]; return F ? `<figure class="${cls}"><img src="${F.f}" alt="${c.n}, ${c.p}" loading="lazy" width="1280" height="853"><figcaption>Foto: ${F.by} · ${F.lic}</figcaption></figure>` : ""; };
 const ciu = id => CIUDADES.find(c => c.id === id);
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -160,11 +236,11 @@ const cont = () => { $$(".rcount").forEach(e => e.textContent = ruta.length); };
 cont();
 
 // ===== Datos de cada destino =====
-const BASE = ciu("medellin");
 const datos = c => {
-  const d = c.id === BASE.id ? null : km(BASE, c);
-  const vuelo = d ? "≈ " + Math.round(d / 800 + 1) + " h de vuelo" : "Punto de partida";
-  return `<div class="facts"><div><span class="lab">Hora local</span><b class="lt" data-tz="${c.tz}">${horaEn(c.tz)}</b></div><div><span class="lab">Clima típico</span><b>${c.c} °C</b></div><div><span class="lab">Desde ${BASE.n}</span><b>${d ? Math.round(d).toLocaleString("es-CO") + " km" : "Casa"}</b></div></div>
+  const BASE = ORIGEN, d = km(BASE, c) < 40 ? null : km(BASE, c);
+  const [vl, vh] = d ? vueloUSD(d) : [0, 0];
+  const vuelo = d ? "≈ " + Math.round(d / 800 + 1) + " h de vuelo · vuelo desde USD " + vl.toLocaleString("es-CO") + " (estimado)" : "Estás en este destino";
+  return `<div class="facts"><div><span class="lab">Hora local</span><b class="lt" data-tz="${c.tz}">${horaEn(c.tz)}</b></div><div><span class="lab">Clima típico</span><b>${c.c} °C</b></div><div><span class="lab">Desde ${BASE.n.replace(/^Cerca de /, "")}</span><b>${d ? Math.round(d).toLocaleString("es-CO") + " km" : "Casa"}</b></div></div>
   <p class="lab" style="margin-top:-4px">${vuelo}</p>
   <div><span class="lab">Mejor época</span><div class="mbar">${MESES.map((m, i) => `<span><i class="${c.m.includes(i) ? "ok" : ""}"></i>${m[0]}</span>`).join("")}</div></div>
   <ul class="imp">${c.i.map((t, k) => `<li><span>0${k + 1}</span>${t}</li>`).join("")}</ul>`;
@@ -176,10 +252,11 @@ const heroG = $("#gHero");
 if (heroG) {
   const gh = Globo(heroG, { onPick: id => { gh.ir(ciu(id)); $("#hotn").textContent = ciu(id).n; } });
   gh.S.yaw = rad(-60);
+  origenUI($("#orig")); origenCbs.push(() => $$(".dat").forEach(e => e.innerHTML = datos(ciu(e.dataset.id))));
   $("#hotn").textContent = "Arrástralo o toca una ciudad";
   // historias con globo fijo
   const col = $("#col"), g2 = Globo($("#gStory"), { onPick: id => { const el = $(`[data-id="${id}"]`); el && el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block:"center" }); } });
-  col.innerHTML = CIUDADES.map((c, i) => `<article class="blk" data-id="${c.id}" data-i="${i}"><span class="num">${String(i + 1).padStart(2, "0")}</span><p class="lab"><b>${c.p}</b></p><h2>${c.n.split(" ").slice(0, -1).join(" ")} <em>${c.n.split(" ").slice(-1)}</em></h2><p><strong style="font-weight:600;color:var(--ink)">${c.t}</strong> ${c.s}</p><div class="tags">${c.tags.map(t => `<span>${t}</span>`).join("")}</div>${datos(c)}<div class="acts"><button type="button" class="btn ghost" data-add="${c.id}">${ruta.includes(c.id) ? "✓ En mi ruta" : "+ Agregar a mi ruta"}</button></div></article>`).join("");
+  col.innerHTML = CIUDADES.map((c, i) => `<article class="blk" data-id="${c.id}" data-i="${i}"><span class="num">${String(i + 1).padStart(2, "0")}</span><p class="lab"><b>${c.p}</b></p><h2>${c.n.split(" ").slice(0, -1).join(" ")} <em>${c.n.split(" ").slice(-1)}</em></h2>${foto(c)}<p><strong style="font-weight:600;color:var(--ink)">${c.t}</strong> ${c.s}</p><div class="tags">${c.tags.map(t => `<span>${t}</span>`).join("")}</div><div class="dat" data-id="${c.id}">${datos(c)}</div><div class="acts"><button type="button" class="btn ghost" data-add="${c.id}">${ruta.includes(c.id) ? "✓ En mi ruta" : "+ Agregar a mi ruta"}</button></div></article>`).join("");
   const bl = $$(".blk", col); let act = -1;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = +e.target.dataset.i; if (i !== act) { act = i; bl.forEach((b, k) => b.classList.toggle("on", k === i)); g2.ir(CIUDADES[i]); $("#hudn").textContent = CIUDADES[i].n; $("#hudc").textContent = `${String(i + 1).padStart(2, "0")} / ${CIUDADES.length}`; const prev = CIUDADES[(i + CIUDADES.length - 1) % CIUDADES.length]; g2.ruta(i ? [prev, CIUDADES[i]] : []); } } }), { rootMargin:"-45% 0px -45% 0px" });
   bl.forEach(b => io.observe(b));
@@ -192,6 +269,7 @@ if (planG) {
   const q = new URLSearchParams(location.search); if (ciu(q.get("c")) && !ruta.includes(q.get("c"))) ruta.push(q.get("c"));
   if (q.get("r")) { const rr = q.get("r").split(",").filter(id => ciu(id)); if (rr.length) { ruta = [...new Set(rr)]; lset("rv_ruta", ruta); } }
   const E = { mes:new Date().getMonth(), pax:2, est:new Set(["Cultura"]) };
+  origenUI($("#orig")); origenCbs.push(() => render(false));
   const gp = Globo(planG, { todos:false, auto:true, onPick: id => alterna(id) });
   const lista = () => ruta.map(ciu);
   $("#dest").innerHTML = CIUDADES.map(c => `<button type="button" data-id="${c.id}" aria-pressed="false"><span class="o"></span>${c.n}</button>`).join("");
@@ -209,8 +287,14 @@ if (planG) {
     const mejores = MESES.filter((_, i) => mx > 0 && cuenta[i] === mx);
     $("#best").innerHTML = !L.length ? "Elige destinos y te diremos cuál es el mejor mes." : mx === L.length ? `Mejor época para toda tu ruta: <b>${mejores.join(", ")}</b>` : mx > 0 ? `Mejor mes: <b>${mejores.join(", ")}</b> (${mx} de ${L.length} destinos en buena época)` : "Tus destinos tienen épocas muy distintas.";
     const dias = L.reduce((a, c) => a + c.d, 0); $("#dv").textContent = L.length ? dias + " días" : "—";
+    // estimación de costos (ejemplo): vuelos por tramo + gastos diarios en destino
+    const pts = [ORIGEN, ...L, ORIGEN]; let fl = [0, 0], dl = 0;
+    if (L.length) for (let i = 0; i + 1 < pts.length; i++) { const dd = km(pts[i], pts[i + 1]); if (dd > 40) { const v = vueloUSD(dd); fl[0] += v[0]; fl[1] += v[1]; dl += dd; } }
+    const gnd = L.reduce((a, c) => a + c.usd * c.d, 0), lo = Math.round(E.pax * (fl[0] + gnd * .8) / 10) * 10, hi = Math.round(E.pax * (fl[1] + gnd * 1.25) / 10) * 10, f = n => n.toLocaleString("es-CO");
+    E.cost = L.length ? { lo, hi } : null;
+    $("#est").innerHTML = L.length ? `<span class="lab">Estimación de ejemplo · no es una cotización</span>Vuelos ida y vuelta desde <b>${ORIGEN.n.replace(/^Cerca de /, "")}</b> (por persona): <b>USD ${f(fl[0])} – ${f(fl[1])}</b><br>Hospedaje y comida en destino (por persona): <b>USD ${f(Math.round(gnd * .8))} – ${f(Math.round(gnd * 1.25))}</b><br>Total para <b>${E.pax}</b>: <b class="tot">USD ${f(lo)} – ${f(hi)}</b> <small>≈ COP ${f(Math.round(lo * COP / 1e5) / 10)} – ${f(Math.round(hi * COP / 1e5) / 10)} millones</small>` : "";
     let d = 0, tramos = ""; for (let i = 0; i + 1 < L.length; i++) d += km(L[i], L[i + 1]);
-    $("#rt").innerHTML = L.length ? L.map((c, i) => `<div class="rt"><span class="n">${String(i + 1).padStart(2, "0")}</span><div>${c.n}<small>${c.p} · <span class="dias">${c.d} días</span>${i ? " · " + Math.round(km(L[i - 1], c)).toLocaleString("es-CO") + " km desde " + L[i - 1].n : " · punto de partida"}</small></div><div class="mv"><button type="button" data-up="${i}" aria-label="Subir ${c.n}" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" data-dn="${i}" aria-label="Bajar ${c.n}" ${i === L.length - 1 ? "disabled" : ""}>↓</button></div></div>`).join("") : `<p class="empty">Aún no eliges destinos. Toca ciudades en la lista o en el globo.</p>`;
+    $("#rt").innerHTML = L.length ? L.map((c, i) => `<div class="rt"><span class="n">${String(i + 1).padStart(2, "0")}</span><img class="th" src="assets/dest/${c.id}-t.webp" alt="" loading="lazy"><div>${c.n}<small>${c.p} · <span class="dias">${c.d} días</span>${i ? " · " + Math.round(km(L[i - 1], c)).toLocaleString("es-CO") + " km desde " + L[i - 1].n : " · " + Math.round(km(ORIGEN, c)).toLocaleString("es-CO") + " km desde " + ORIGEN.n.replace(/^Cerca de /, "")}</small></div><div class="mv"><button type="button" data-up="${i}" aria-label="Subir ${c.n}" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" data-dn="${i}" aria-label="Bajar ${c.n}" ${i === L.length - 1 ? "disabled" : ""}>↓</button></div></div>`).join("") : `<p class="empty">Aún no eliges destinos. Toca ciudades en la lista o en el globo.</p>`;
     $("#kmv").textContent = Math.round(d).toLocaleString("es-CO"); $("#stv").textContent = L.length; $("#hv").textContent = L.length > 1 ? "≈ " + Math.round(d / 800 + (L.length - 1) * 1.5) + " h" : "—";
     $("#path").textContent = L.length ? L.map(c => c.n).join(" → ") : "Tu ruta aparecerá aquí";
     $("#meta").innerHTML = `<b>${E.pax}</b> ${E.pax === 1 ? "viajero" : "viajeros"} · salida en <b>${MESES[E.mes]}</b> · estilo: <b>${[...E.est].join(", ") || "sin definir"}</b><br>Distancia total del recorrido: <b>${Math.round(d).toLocaleString("es-CO")} km</b> (línea recta entre ciudades)`;
@@ -226,7 +310,7 @@ if (planG) {
     const nm = $("#nombre"); if (!nm.value.trim()) { nm.setAttribute("aria-invalid", "true"); $("#e-n").textContent = "Escribe tu nombre para enviar la solicitud."; nm.focus(); return; }
     nm.removeAttribute("aria-invalid"); $("#e-n").textContent = "";
     const L = lista(); let d = 0; for (let i = 0; i + 1 < L.length; i++) d += km(L[i], L[i + 1]);
-    window.open(`https://wa.me/${CFG.wa}?text=${encodeURIComponent(`Hola ${CFG.nombre}, soy ${nm.value.trim()}. Quiero planear un viaje:\n• Ruta: ${L.map(c => c.n).join(" → ")}\n• Viajeros: ${E.pax}\n• Salida: ${MESES[E.mes]}\n• Estilo: ${[...E.est].join(", ") || "sin definir"}\n• Distancia aprox.: ${Math.round(d).toLocaleString("es-CO")} km\n• Días sugeridos: ${L.reduce((a, c) => a + c.d, 0)}`)}`, "_blank", "noopener");
+    window.open(`https://wa.me/${CFG.wa}?text=${encodeURIComponent(`Hola ${CFG.nombre}, soy ${nm.value.trim()}. Quiero planear un viaje:\n• Ruta: ${L.map(c => c.n).join(" → ")}\n• Viajeros: ${E.pax}\n• Salida: ${MESES[E.mes]}\n• Estilo: ${[...E.est].join(", ") || "sin definir"}\n• Distancia aprox.: ${Math.round(d).toLocaleString("es-CO")} km\n• Días sugeridos: ${L.reduce((a, c) => a + c.d, 0)}\n• Salgo desde: ${ORIGEN.n.replace(/^Cerca de /, "")}${E.cost ? `\n• Estimado de ejemplo: USD ${E.cost.lo.toLocaleString("es-CO")} – ${E.cost.hi.toLocaleString("es-CO")}` : ""}\n¿Me ayudan a cotizar los vuelos y el viaje?`)}`, "_blank", "noopener");
     $("#okm").textContent = "Listo. Se abrió WhatsApp con tu ruta. Envíalo para que te armemos la propuesta.";
   };
   $("#nombre").addEventListener("input", () => { $("#nombre").removeAttribute("aria-invalid"); $("#e-n").textContent = ""; });
@@ -331,4 +415,50 @@ if (planG) {
     b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * .22, y: (e.clientY - r.top - r.height / 2) * .3, duration: .35 }); });
     b.addEventListener("pointerleave", () => gsap.to(b, { x: 0, y: 0, duration: .6, ease: "elastic.out(1,.5)" }));
   });
+})();
+
+
+// ===== Página de recomendaciones =====
+(function recomendaciones() {
+  const grid = $("#recGrid"); if (!grid) return;
+  let filtro = "Todos", mes = -1;
+  const tags = ["Todos", ...new Set(CIUDADES.flatMap(c => c.tags))];
+  $("#recTags").innerHTML = tags.map(t => `<button type="button" data-t="${t}" aria-pressed="${t === filtro}">${t}</button>`).join("");
+  $("#recMes").innerHTML = `<option value="-1">Cualquier mes</option>` + MESES.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+  const tarjeta = c => { const bueno = mes < 0 || c.m.includes(mes);
+    return `<button class="rc ${bueno ? "" : "off"}" type="button" data-id="${c.id}"><span class="im"><img src="assets/dest/${c.id}-t.webp" alt="" loading="lazy" width="480" height="320">${mes >= 0 && bueno ? `<i class="ok">Buena época</i>` : ""}</span><span class="tx"><b>${c.n}</b><small>${c.p}</small><span class="tg">${c.tags.map(t => `<em>${t}</em>`).join("")}</span><span class="pr">Desde USD ${c.usd}/día en destino <u>ej.</u></span></span></button>`; };
+  const pinta = () => {
+    const L = CIUDADES.filter(c => filtro === "Todos" || c.tags.includes(filtro)).sort((a, b) => mes < 0 ? 0 : (b.m.includes(mes) - a.m.includes(mes)));
+    grid.innerHTML = L.map(tarjeta).join("");
+    if (window.gsap && !reduce) gsap.from(".rc", { y: 40, opacity: 0, duration: .7, stagger: .04, ease: "power3.out", overwrite: true });
+  };
+  $("#recTags").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filtro = b.dataset.t; $$("#recTags button").forEach(x => x.setAttribute("aria-pressed", x === b)); pinta(); });
+  $("#recMes").addEventListener("change", e => { mes = +e.target.value; pinta(); });
+  const dlg = $("#recDlg"), cuerpo = $("#recBody");
+  const abre = id => {
+    const c = ciu(id), en = ruta.includes(id), F = FOTOS[id];
+    cuerpo.innerHTML = `${F ? `<img class="big" src="${F.f}" alt="${c.n}, ${c.p}"><p class="cap">Foto: ${F.by} · ${F.lic}</p>` : ""}
+      <p class="lab"><b>${c.p}</b></p><h2>${c.n}</h2><p class="ln">${c.t} ${c.s}</p>
+      <div class="rg"><div><span class="lab">Qué comer</span><ul>${c.comer.map(x => `<li>${x}</li>`).join("")}</ul></div><div><span class="lab">Imperdibles</span><ul>${c.i.map(x => `<li>${x}</li>`).join("")}</ul></div>
+      <div><span class="lab">Qué llevar</span><p>${c.llevar}</p></div><div><span class="lab">Cómo moverte</span><p>${c.moverse}</p></div></div>
+      <p class="tip"><span class="lab">Consejo</span>${c.tip}</p>
+      <div class="facts"><div><span class="lab">Clima típico</span><b>${c.c} °C</b></div><div><span class="lab">Días sugeridos</span><b>${c.d}</b></div><div><span class="lab">Gasto diario</span><b>USD ${c.usd}</b></div></div>
+      <div><span class="lab">Mejor época</span><div class="mbar">${MESES.map((m, i) => `<span><i class="${c.m.includes(i) ? "ok" : ""}" style="transform:none"></i>${m[0]}</span>`).join("")}</div></div>
+      <p class="note">Recomendaciones y precios de ejemplo; confírmalos antes de viajar.</p>
+      <div class="acts"><button class="btn" id="recAdd" type="button">${en ? "✓ En mi ruta · quitar" : "+ Agregar a mi ruta"}</button><a class="btn ghost" href="planear.html?c=${c.id}">Planear con este destino</a></div>`;
+    $("#recAdd").onclick = () => { ruta = ruta.includes(id) ? ruta.filter(x => x !== id) : [...ruta, id]; lset("rv_ruta", ruta); cont(); abre(id); };
+    if (!dlg.open) dlg.showModal();
+  };
+  grid.addEventListener("click", e => { const b = e.target.closest(".rc"); if (b) abre(b.dataset.id); });
+  dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest(".x")) dlg.close(); });
+  $("#creditos").innerHTML = CIUDADES.filter(c => FOTOS[c.id]).map(c => `<li>${c.n}: <a href="${FOTOS[c.id].page}" target="_blank" rel="noopener">${FOTOS[c.id].by}</a> · ${FOTOS[c.id].lic} · Wikimedia Commons</li>`).join("");
+  const q = new URLSearchParams(location.search).get("d"); pinta(); if (q && ciu(q)) abre(q);
+})();
+
+// ===== Menú inferior en celular (el menú de arriba se oculta en pantallas pequeñas) =====
+(function tabs() {
+  const pag = location.pathname.split("/").pop() || "index.html", it = [["index.html", "Explorar"], ["recomendaciones.html", "Recomendaciones"], ["planear.html", "Planear"]];
+  const n = document.createElement("nav"); n.className = "tabs"; n.setAttribute("aria-label", "Secciones");
+  n.innerHTML = it.map(([h, t]) => `<a href="${h}" ${h === pag || (pag === "" && h === "index.html") ? 'aria-current="page"' : ""}>${t}</a>`).join("");
+  document.body.appendChild(n);
 })();
